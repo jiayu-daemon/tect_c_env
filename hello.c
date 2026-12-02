@@ -1,64 +1,71 @@
+#include <ctype.h>
+#include <errno.h>
+#include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-int add(int a, int b)
+static int read_finite_number(const char *prompt, double *value)
 {
-    return a + b;
-}
+    char input[256];
+    char *end;
+    double parsed;
+    size_t length;
 
-
-/* 被测函数：验证函数、循环与基本运算是否正常 */
-int sum(int n)
-{
-    int total = 0;
-    int i;
-    for (i = 1; i <= n; ++i) {
-        total += i;
+    printf("%s", prompt);
+    if (fgets(input, sizeof(input), stdin) == NULL) {
+        fprintf(stderr, "输入错误：未能读取数值。\n");
+        return 0;
     }
-    return total;
-}
 
-struct Point {
-    int x;
-    int y;
-};
+    length = strlen(input);
+    if (length > 0 && input[length - 1] == '\n') {
+        input[length - 1] = '\0';
+    } else if (length == sizeof(input) - 1 && !feof(stdin)) {
+        int ch;
+
+        while ((ch = getchar()) != '\n' && ch != EOF) {
+        }
+        fprintf(stderr, "输入错误：数值输入过长。\n");
+        return 0;
+    }
+
+    errno = 0;
+    parsed = strtod(input, &end);
+    if (end == input || errno == ERANGE || !isfinite(parsed)) {
+        fprintf(stderr, "输入错误：请输入有效的有限数值。\n");
+        return 0;
+    }
+
+    while (isspace((unsigned char)*end)) {
+        ++end;
+    }
+    if (*end != '\0') {
+        fprintf(stderr, "输入错误：数值后不能包含其他字符。\n");
+        return 0;
+    }
+
+    *value = parsed;
+    return 1;
+}
 
 int main(void)
 {
-    printf("Hello, VS Code + MinGW-w64 GCC!\n");
-    printf("3 + 5 = %d\n", add(3, 5));
+    double feature;
+    double threshold;
 
+    if (!read_finite_number("请输入数值特征：", &feature) ||
+        !read_finite_number("请输入分类阈值：", &threshold)) {
+        return EXIT_FAILURE;
+    }
 
-        struct Point p;
+    if (feature < threshold) {
+        printf("分类结果：低类（特征值 %.17g < 阈值 %.17g）\n",
+               feature, threshold);
+    } else {
+        printf("分类结果：高类（特征值 %.17g >= 阈值 %.17g）\n",
+               feature, threshold);
+    }
 
-    printf("=== C 语言环境测试 ===\n\n");
-
-    /* 1. 编译器信息 */
-    printf("[1] 编译器信息\n");
-#ifdef __GNUC__
-    printf("    编译器: GCC %d.%d.%d\n", __GNUC__, __GNUC_MINOR__, __GNUC_PATCHLEVEL__);
-#else
-    printf("    编译器: 非 GCC\n");
-#endif
-#ifdef __STDC_VERSION__
-    printf("    C 标准版本: %ld\n", (long)__STDC_VERSION__);
-#else
-    printf("    C 标准: C89/C90（无 __STDC_VERSION__）\n");
-#endif
-    printf("    指针大小: %d 字节\n\n", (int)sizeof(void *));
-
-    /* 2. 基本输出 */
-    printf("[2] 输出测试: Hello, C!\n\n");
-
-    /* 3. 函数与循环 */
-    printf("[3] 计算 1+2+...+10 = %d\n\n", sum(10));
-
-    /* 4. 结构体 */
-    p.x = 3;
-    p.y = 4;
-    printf("[4] 结构体测试: 点(%d, %d)\n\n", p.x, p.y);
-
-    printf("=== 所有测试完成 ===\n");
-
-    
-    return 0;
+    return EXIT_SUCCESS;
 }
