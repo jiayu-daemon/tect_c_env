@@ -14,3 +14,13 @@ gcc -std=c99 -Wall -Wextra -pedantic hello.c -o classifier
 ```
 
 Windows 命令提示符下可运行 `classifier.exe`。按提示分别输入特征值和阈值，例如输入 `5` 和 `5`，结果为“高类”。
+
+## VPN agent prototype
+
+`vpn_agent.cpp` is a C++17 command-line prototype for managing a simulated VPN
+connection. It accepts IPv4 endpoints in `IP:port` form and supports `connect`,
+`disconnect`, `status`, `help`, and `exit`.
+
+This is only a state-management demo: it does not open a network connection,
+configure a Windows tunnel, or provide VPN encryption. Build it from the
+VS Code task **build vpn_agent.cpp**, then run `vpn_agent.exe`.
